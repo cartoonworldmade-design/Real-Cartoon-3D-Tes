@@ -1,0 +1,22 @@
+name: CPU cartoon smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - render.py
+      - .github/workflows/cpu-test.yml
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - run: mkdir -p frames && blender -b -t 4 --python-exit-code 1 --python render.py
+      - run: ffmpeg -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p sample.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-cartoon-sample
+          path: sample.mp4
