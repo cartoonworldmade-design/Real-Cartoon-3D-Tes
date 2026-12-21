@@ -1,0 +1,24 @@
+name: Cartoon V2 Preview
+on:
+  workflow_dispatch:
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer
+        run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Fetch animated character
+        run: curl --fail --location --retry 3 https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Fox/glTF-Binary/Fox.glb -o v2/Fox.glb
+      - name: Render
+        run: blender -b -t 4 --python-exit-code 1 --python v2/render.py
+      - name: Encode
+        run: ffmpeg -y -framerate 30 -i v2/output/frame_%04d.png -c:v libx264 -pix_fmt yuv420p v2/output/preview.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartoon-v2-preview
+          path: |
+            v2/output/preview.mp4
+            v2/output/scene.blend
+            v2/ASSETS.md
