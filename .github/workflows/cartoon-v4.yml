@@ -1,0 +1,44 @@
+name: Cartoon V4 Natural Preview
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [still, video]
+        default: still
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: blender-cache
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-linux-x64-4.2.0-v1
+      - name: Install renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0
+          if [ ! -x "$RUNNER_TEMP/blender/blender" ]; then
+            curl --fail --location --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          fi
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+      - name: Render
+        env:
+          PREVIEW_MODE: ${{ inputs.mode }}
+        run: blender -b -t 4 --python-exit-code 1 --python v4/render.py
+      - name: Encode
+        if: inputs.mode == 'video'
+        run: ffmpeg -y -framerate 30 -i v4/output/frame_%04d.png -c:v libx264 -pix_fmt yuv420p v4/output/preview.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cartoon-v4-preview
+          path: |
+            v4/output/preview.mp4
+            v4/output/scene.blend
+            v4/output/*.png
