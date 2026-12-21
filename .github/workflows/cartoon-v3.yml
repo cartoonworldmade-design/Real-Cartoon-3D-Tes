@@ -7,13 +7,20 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: blender-cache
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-linux-x64-4.2.0-v1
       - name: Install renderer
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0
-          curl --fail --location --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          if [ ! -x "$RUNNER_TEMP/blender/blender" ]; then
+            curl --fail --location --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
           mkdir -p "$RUNNER_TEMP/blender"
           tar -xJf /tmp/blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components=1
+          fi
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
       - name: Render
         run: blender -b -t 4 --python-exit-code 1 --python v3/render.py
