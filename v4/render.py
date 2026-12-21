@@ -157,11 +157,11 @@ s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=16; s.cycles.u
 s.render.resolution_x=960; s.render.resolution_y=540; s.render.resolution_percentage=100; s.render.fps=30
 s.frame_start=1; s.frame_end=90
 os.makedirs('v4/output',exist_ok=True)
-s.render.image_settings.file_format='PNG'; s.render.filepath=os.path.abspath('v3/output/frame_')
-s.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('v3/output/scene.blend'))
+s.render.image_settings.file_format='PNG'; s.render.filepath=os.path.abspath('v4/output/frame_')
+s.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('v4/output/scene.blend'))
 s.render.use_persistent_data=True
 if os.environ.get('PREVIEW_MODE','still') == 'still':
-    s.render.filepath=os.path.abspath('v3/output/preview.png')
+    s.render.filepath=os.path.abspath('v4/output/preview.png')
     bpy.ops.render.render(write_still=True)
 else:
     bpy.ops.render.render(animation=True)
